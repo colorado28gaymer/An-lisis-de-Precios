@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Precios - Presentación Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Blue & Beige Modern (Background: #F5F5DC Beige, Accents: #1E3A8A Blue 900, Text: #1E293B Slate) -->
+    <!-- Application Structure Plan: A single-page interactive dashboard. Section 1 covers the core theory (What is price & Types) using an interactive grid to save space. Section 2 brings the "Simulador de Precios" from the PDF to life with a dynamic Chart.js visualization. Section 3 specifically answers the user's request: it provides two brand-new, interactive slide ideas (Psychological Pricing & Elasticity) that the user can present since her friends took the original slides. This structure maximizes engagement and provides immediate practical value. -->
+    <!-- Visualization & Content Choices: 
+         - Theory: Interactive Cards (HTML/CSS) -> Goal: Inform clearly without overwhelming text.
+         - Simulator: Doughnut Chart (Chart.js) -> Goal: Visualize cost vs profit margin interactively. Validated NO SVG.
+         - Idea 1 (Psychological): Toggle UI -> Goal: Demonstrate perceived value change.
+         - Idea 2 (Elasticity): Range Slider + Bar Chart (Chart.js) -> Goal: Show inverse relationship between price and demand. Validated NO SVG. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Estilos personalizados y de contenedores de gráficos */
+        body {
+            background-color: #fdfbf7; /* Beige muy claro */
+            color: #1e293b;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Animaciones suaves para interacciones */
+        .transition-all-smooth {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navegación -->
+    <nav class="sticky top-0 z-50 bg-[#1e3a8a] text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="font-bold text-xl tracking-wide flex items-center gap-2">
+                    <span class="text-2xl">&#128200;</span> Análisis de Precios
+                </div>
+                <div class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#conceptos" class="hover:text-amber-200 transition-colors">Conceptos</a>
+                    <a href="#simulador" class="hover:text-amber-200 transition-colors">Simulador</a>
+                    <a href="#nuevas-ideas" class="bg-amber-500 text-blue-900 px-3 py-1 rounded-full hover:bg-amber-400 transition-colors font-bold">Tus Diapositivas</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Encabezado Principal -->
+    <header class="max-w-6xl mx-auto px-4 py-12 md:py-20 text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-[#1e3a8a] mb-6">El Poder Estratégico del Precio</h1>
+        <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto mb-8">
+            Presentación interactiva basada en el reporte original. Explora los fundamentos, interactúa con el mercado en tiempo real y descubre nuevas estrategias.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm font-semibold text-slate-500">
+            <span class="bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200">Jesica Ixcel</span>
+            <span class="bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200">David Medina</span>
+            <span class="bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200">Sandra Liliana</span>
+        </div>
+    </header>
+
+    <!-- SECCIÓN 1: Conceptos Básicos -->
+    <section id="conceptos" class="max-w-6xl mx-auto px-4 py-12">
+        <div class="mb-10">
+            <h2 class="text-3xl font-bold text-[#1e3a8a] mb-4 border-b-2 border-amber-400 inline-block pb-2">1. ¿Qué es el Precio?</h2>
+            <p class="text-slate-700 text-lg">Es el importe acordado entre quien ofrece y quien demanda para adquirir un bien o servicio. Es la herramienta fundamental donde comprador y vendedor se ponen de acuerdo.</p>
+        </div>
+
+        <h3 class="text-2xl font-bold text-slate-800 mb-6">Tipos de Precios</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Tarjetas de Conceptos -->
+            <div class="glass-card p-6 rounded-xl hover:shadow-lg transition-all-smooth cursor-pointer" onclick="toggleDetalle('desc-bruto')">
+                <div class="text-3xl mb-3 text-amber-500">&#127991;</div>
+                <h4 class="font-bold text-xl text-[#1e3a8a] mb-2">Precio Bruto</h4>
+                <p class="text-slate-600 text-sm">Valor total sin descuentos ni impuestos.</p>
+                <div id="desc-bruto" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm font-medium text-slate-800">
+                    Ejemplo: Una chamarra cuesta $1,200 tal cual en la etiqueta, antes de cualquier promoción.
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-xl hover:shadow-lg transition-all-smooth cursor-pointer" onclick="toggleDetalle('desc-coste')">
+                <div class="text-3xl mb-3 text-amber-500">&#9874;</div>
+                <h4 class="font-bold text-xl text-[#1e3a8a] mb-2">De Coste</h4>
+                <p class="text-slate-600 text-sm">Lo que cuesta producir el producto o servicio.</p>
+                <div id="desc-coste" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm font-medium text-slate-800">
+                    Ejemplo: A la tienda le cuesta $25 fabricar la taza (materiales, luz, salarios).
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-xl hover:shadow-lg transition-all-smooth cursor-pointer" onclick="toggleDetalle('desc-mercado')">
+                <div class="text-3xl mb-3 text-amber-500">&#128202;</div>
+                <h4 class="font-bold text-xl text-[#1e3a8a] mb-2">De Mercado</h4>
+                <p class="text-slate-600 text-sm">Establecido libremente por la oferta y la demanda.</p>
+                <div id="desc-mercado" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm font-medium text-slate-800">
+                    Ejemplo: El kilo de aguacate está en $80 porque es el promedio que todos cobran hoy.
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-xl hover:shadow-lg transition-all-smooth cursor-pointer" onclick="toggleDetalle('desc-neto')">
+                <div class="text-3xl mb-3 text-amber-500">&#128181;</div>
+                <h4 class="font-bold text-xl text-[#1e3a8a] mb-2">Precio Neto</h4>
+                <p class="text-slate-600 text-sm">Precio final tras aplicar descuentos e impuestos.</p>
+                <div id="desc-neto" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm font-medium text-slate-800">
+                    Ejemplo: Celular de $5000, menos $500 de descuento = Precio Neto de $4500.
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-xl hover:shadow-lg transition-all-smooth cursor-pointer" onclick="toggleDetalle('desc-unitario')">
+                <div class="text-3xl mb-3 text-amber-500">&#128230;</div>
+                <h4 class="font-bold text-xl text-[#1e3a8a] mb-2">Unitario</h4>
+                <p class="text-slate-600 text-sm">Precio por cada unidad individual.</p>
+                <div id="desc-unitario" class="hidden mt-3 pt-3 border-t border-slate-200 text-sm font-medium text-slate-800">
+                    Ejemplo: Si un paquete de 10 plumas cuesta $50, el unitario es $5 por pluma.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 2: Simulador Interactivo (Del Reporte Original) -->
+    <section id="simulador" class="bg-white py-16 border-y border-slate-200">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-[#1e3a8a] mb-4">Simulador de Precios en Tiempo Real</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">Toma el control de tu empresa. Ajusta tu margen de ganancia y reacciona a los cambios del mercado. Producto: Kilo de Masa Nixtamalizada.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-10 items-center justify-center">
+                <!-- Controles -->
+                <div class="w-full lg:w-1/3 bg-slate-50 p-6 rounded-2xl shadow-inner border border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span>&#9881;</span> Panel de Control
+                    </h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Costo Unitario Base</label>
+                        <div class="text-2xl font-black text-slate-400" id="display-costo">$15.00</div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Margen de Utilidad Deseado (%)</label>
+                        <input type="range" id="input-margen" min="0" max="60" value="30" class="w-full accent-[#1e3a8a]">
+                        <div class="flex justify-between text-xs text-slate-500 font-bold mt-1">
+                            <span>0%</span>
+                            <span id="display-margen-porcentaje" class="text-[#1e3a8a] text-base">30%</span>
+                            <span>60%</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-100 p-4 rounded-xl mb-6">
+                        <span class="block text-sm font-bold text-blue-900 mb-1">Precio de Venta Sugerido:</span>
+                        <span class="text-4xl font-black text-[#1e3a8a]" id="display-precio-final">$21.43</span>
+                    </div>
+
+                    <button id="btn-evento" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md flex items-center justify-center gap-2">
+                        <span>&#9888;</span> Activar Noticia: ¡Sequía!
+                    </button>
+                    <p id="texto-evento" class="text-xs text-red-600 mt-2 hidden font-medium">El costo subió 20% ($18.00). ¿Subes tu precio o bajas tu ganancia?</p>
+                </div>
+
+                <!-- Gráfico -->
+                <div class="w-full lg:w-1/2">
+                    <div class="chart-container">
+                        <canvas id="simuladorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: NUEVAS IDEAS PARA TU EXPOSICIÓN (Especial para el usuario) -->
+    <section id="nuevas-ideas" class="max-w-6xl mx-auto px-4 py-16">
+        <div class="bg-amber-50 rounded-3xl p-8 md:p-12 border border-amber-200 shadow-xl">
+            <div class="text-center mb-10">
+                <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Exclusivo para tu parte</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-[#1e3a8a] mb-4">Ideas para Complementar tu Exposición</h2>
+                <p class="text-slate-700 text-lg max-w-3xl mx-auto">Ya que tus amigas se repartieron los conceptos básicos, estas dos diapositivas te permitirán lucirte mostrando un análisis más profundo y moderno del comportamiento del precio.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Idea 1: Psicología -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-2">1. Psicología de Precios</h3>
+                    <p class="text-slate-500 text-sm mb-6">Muestra a la clase cómo el precio no es solo matemáticas, sino percepción cerebral.</p>
+                    
+                    <div class="bg-slate-50 p-6 rounded-xl text-center mb-4">
+                        <p class="text-sm font-bold text-slate-600 mb-4">Demostración en vivo para la clase:</p>
+                        <div class="flex justify-center items-center gap-6">
+                            <div class="text-center">
+                                <div class="text-3xl font-black text-slate-400 line-through decoration-red-500 opacity-50">$20.00</div>
+                            </div>
+                            <div class="text-xl font-bold text-slate-300">&#10145;</div>
+                            <div class="text-center transform scale-110">
+                                <div class="text-4xl font-black text-green-600 drop-shadow-sm">$19.99</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-4 italic">"El cerebro lee de izquierda a derecha. Ese '1' en lugar de '2' hace que el producto se perciba mucho más barato, aunque solo sea un centavo de diferencia."</p>
+                    </div>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="flex items-start gap-2"><span class="text-green-500 font-bold">&#10003;</span> <strong>Precios Terminados en 9:</strong> Transmiten sensación de oferta.</li>
+                        <li class="flex items-start gap-2"><span class="text-green-500 font-bold">&#10003;</span> <strong>Efecto Señuelo:</strong> Poner una opción muy cara al lado de la que realmente quieres vender para que parezca una ganga.</li>
+                    </ul>
+                </div>
+
+                <!-- Idea 2: Elasticidad -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-2">2. Elasticidad de la Demanda</h3>
+                    <p class="text-slate-500 text-sm mb-4">Explica qué pasa con los clientes cuando decides subir o bajar tu precio neto.</p>
+
+                    <!-- Mini Simulador de Elasticidad -->
+                    <div class="mb-4 bg-blue-50 p-4 rounded-xl">
+                        <label class="block text-xs font-bold text-[#1e3a8a] mb-2 uppercase">Si cambias el precio...</label>
+                        <input type="range" id="input-elasticidad" min="10" max="100" value="50" class="w-full accent-blue-600 mb-2">
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="text-center">
+                                <span class="block text-xs text-slate-500">Precio</span>
+                                <span id="val-precio-elas" class="font-bold text-[#1e3a8a] text-lg">$50</span>
+                            </div>
+                            <div class="text-2xl text-slate-300">&#10144;</div>
+                            <div class="text-center">
+                                <span class="block text-xs text-slate-500">Ventas Est.</span>
+                                <span id="val-ventas-elas" class="font-bold text-green-600 text-lg">500 uds</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="flex items-start gap-2"><span class="text-blue-500 font-bold">&#9654;</span> <strong>Demanda Elástica:</strong> (Ej. Ropa). Si subes un poco el precio, las ventas caen drásticamente porque hay muchos sustitutos.</li>
+                        <li class="flex items-start gap-2"><span class="text-blue-500 font-bold">&#9654;</span> <strong>Demanda Inelástica:</strong> (Ej. Medicinas, Gasolina). Puedes subir el precio y la gente seguirá comprando porque lo necesitan.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>Análisis de Precios - Proyecto Académico.</p>
+        <p class="mt-2 text-xs">Bibliografía: QuestionPro, Economipedia.</p>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Función para interactividad básica (Acordeón de Conceptos)
+        function toggleDetalle(id) {
+            const el = document.getElementById(id);
+            if(el.classList.contains('hidden')) {
+                // Cerrar todos primero
+                document.querySelectorAll('[id^="desc-"]').forEach(d => {
+                    d.classList.add('hidden');
+                });
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // LÓGICA DEL SIMULADOR DE PRECIOS PRINCIPAL
+        // ==========================================
+        let costoBase = 15.00;
+        let isSequia = false;
+        
+        const inputMargen = document.getElementById('input-margen');
+        const displayMargen = document.getElementById('display-margen-porcentaje');
+        const displayPrecio = document.getElementById('display-precio-final');
+        const displayCosto = document.getElementById('display-costo');
+        const btnEvento = document.getElementById('btn-evento');
+        const txtEvento = document.getElementById('texto-evento');
+
+        // Configuración de Chart.js
+        const ctxSimulador = document.getElementById('simuladorChart').getContext('2d');
+        const simuladorChart = new Chart(ctxSimulador, {
+            type: 'doughnut',
+            data: {
+                labels: ['Costo Unitario', 'Utilidad (Ganancia)'],
+                datasets: [{
+                    data: [15, 6.43], // Valores iniciales
+                    backgroundColor: [
+                        '#94a3b8', // Slate 400 para costo
+                        '#1e3a8a'  // Blue 900 para ganancia
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { family: "'Segoe UI', sans-serif", size: 14 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' $' + context.raw.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        function calcularPrecio() {
+            const margenPct = parseFloat(inputMargen.value) / 100;
+            // Formula correcta: Precio = Costo / (1 - margen)
+            let precioSugerido = 0;
+            
+            if(margenPct >= 1) { // Prevenir division por 0
+                 precioSugerido = costoBase;
+            } else {
+                 precioSugerido = costoBase / (1 - margenPct);
+            }
+            
+            const utilidad = precioSugerido - costoBase;
+
+            // Actualizar UI
+            displayMargen.textContent = inputMargen.value + '%';
+            displayPrecio.textContent = '$' + precioSugerido.toFixed(2);
+
+            // Actualizar Gráfico
+            simuladorChart.data.datasets[0].data = [costoBase, utilidad];
+            simuladorChart.update();
+        }
+
+        // Event Listeners Simulador Principal
+        inputMargen.addEventListener('input', calcularPrecio);
+        
+        btnEvento.addEventListener('click', () => {
+            isSequia = !isSequia;
+            if(isSequia) {
+                costoBase = 18.00; // Sube 20%
+                displayCosto.textContent = '$18.00';
+                displayCosto.classList.add('text-red-500');
+                btnEvento.classList.replace('bg-red-500', 'bg-slate-500');
+                btnEvento.classList.replace('hover:bg-red-600', 'hover:bg-slate-600');
+                btnEvento.innerHTML = '<span>&#8634;</span> Deshacer Evento';
+                txtEvento.classList.remove('hidden');
+            } else {
+                costoBase = 15.00;
+                displayCosto.textContent = '$15.00';
+                displayCosto.classList.remove('text-red-500');
+                btnEvento.classList.replace('bg-slate-500', 'bg-red-500');
+                btnEvento.classList.replace('hover:bg-slate-600', 'hover:bg-red-600');
+                btnEvento.innerHTML = '<span>&#9888;</span> Activar Noticia: ¡Sequía!';
+                txtEvento.classList.add('hidden');
+            }
+            calcularPrecio();
+        });
+
+        // Inicializar
+        calcularPrecio();
+
+        // ==========================================
+        // LÓGICA DEL MINI SIMULADOR DE ELASTICIDAD
+        // ==========================================
+        const inputElas = document.getElementById('input-elasticidad');
+        const valPrecioElas = document.getElementById('val-precio-elas');
+        const valVentasElas = document.getElementById('val-ventas-elas');
+
+        inputElas.addEventListener('input', (e) => {
+            const precio = parseInt(e.target.value);
+            // Simulación simple: Demanda inversamente proporcional
+            // Max ventas 1000 a precio 0. Baja a medida que sube precio.
+            const baseVentas = 1000;
+            const factorSensibilidad = 8; 
+            
+            let ventas = baseVentas - (precio * factorSensibilidad);
+            if(ventas < 0) ventas = 0;
+
+            valPrecioElas.textContent = '$' + precio;
+            valVentasElas.textContent = ventas + ' uds';
+
+            // Colores dinamicos
+            if(ventas > 600) valVentasElas.className = "font-bold text-green-600 text-lg";
+            else if(ventas > 300) valVentasElas.className = "font-bold text-amber-500 text-lg";
+            else valVentasElas.className = "font-bold text-red-500 text-lg";
+        });
+
+    </script>
+</body>
+</html>
